@@ -8,6 +8,8 @@ from .services.distanceCalculation import calculate_distance
 # Create your views here.
 @api_view(['Post'])
 def get_route(request):
+    print("Content Type:", request.content_type, flush=True)
+    print("Request Data:", request.data, flush=True)
     serializer = RouteSerializer(data=request.data)
     if serializer.is_valid():
         location_Origin = get_location_geocode(request.data['origin'])
