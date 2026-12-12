@@ -98,6 +98,8 @@ def get_weather(latitude, longitude, eta):
         timeout=15
     )
 
+    print("Weather API Status:", response.status_code, flush=True)
+
     response.raise_for_status()
 
     data = response.json()
