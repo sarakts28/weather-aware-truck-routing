@@ -1,6 +1,7 @@
 import requests
 from datetime import datetime, timezone
-
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 RISK_LEVELS = [
     "Low",
@@ -92,13 +93,38 @@ def get_weather(latitude, longitude, eta):
         "forecast_days": 7
     }
 
-    response = requests.get(
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        backoff_factor=2,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],
+        respect_retry_after_header=True,
+        raise_on_status=False
+    )
+
+    session.mount(
+        "https://",
+        HTTPAdapter(max_retries=retry)
+    )
+
+    response = session.get(
         url,
         params=params,
         timeout=15
     )
 
+    # response = requests.get(
+    #     url,
+    #     params=params,
+    #     timeout=15
+    # )
+
     print("Weather API Status:", response.status_code, flush=True)
+
+    if response.status_code != 200:
+        print("Weather API Error:", response.text, flush=True)
+
 
     response.raise_for_status()
 
